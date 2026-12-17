@@ -1,20 +1,27 @@
 ﻿using System.IO;
+using System.Text;
+using ScriptManager.Helper;
 
-namespace ScriptRunner
+namespace ScriptManager
 {
     public class FileHelper
     {
-
-        /// <summary>
-        /// Read content of file, utf8 only
-        /// </summary>
-        /// <param name="fichier">Path of the file to read.</param>
-        /// <returns></returns>
         public static string GetFileContent(string fichier)
         {
-            // Read the file as UTF-8.
-            FileInfo file = new FileInfo(fichier);
-            return file.OpenText().ReadToEnd();
+            Encoding fileEncoding = EncodingHelper.GetType(fichier);
+            string scriptContent;
+            if (fileEncoding.Equals(Encoding.UTF8))
+            {
+                // on lit le fichier utf8
+                FileInfo file = new FileInfo(fichier);
+                scriptContent = file.OpenText().ReadToEnd();
+            }
+            else
+            {
+                // on fait comme on peut
+                scriptContent = File.ReadAllText(fichier, fileEncoding);
+            }
+            return scriptContent;
         }
 
 

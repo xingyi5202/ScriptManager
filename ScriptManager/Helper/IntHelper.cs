@@ -1,4 +1,4 @@
-﻿namespace ScriptRunner.Helper
+﻿namespace ScriptManager.Helper
 {
     public static class IntHelper
     {

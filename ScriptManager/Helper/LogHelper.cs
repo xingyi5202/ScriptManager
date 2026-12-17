@@ -2,7 +2,7 @@
 using System.Text;
 using log4net;
 
-namespace ScriptRunner.Helper
+namespace ScriptManager.Helper
 {
     /// <summary>
     /// Extension of the class Eception
@@ -23,7 +23,7 @@ namespace ScriptRunner.Helper
 
         #region debug
         /// <summary>
-        /// Write a debug log entry.
+        /// Ajoute un log de debug
         /// </summary>
         /// <param name="exp">The Exception </param>
         public static void LogDebug(this Exception exp)
@@ -32,7 +32,7 @@ namespace ScriptRunner.Helper
                 Logger.Debug(exp.GetLog());
         }
         /// <summary>
-        /// Write a debug log entry.
+        /// Ajoute un log de debug
         /// </summary>
         public static void LogDebug(string message)
         {
@@ -42,7 +42,7 @@ namespace ScriptRunner.Helper
 
         #region info
         /// <summary>
-        /// Write an informational log entry.
+        /// Ajoute un log d'information
         /// </summary>
         /// <param name="exp">The Exception </param>
         public static void LogInfo(this Exception exp)
@@ -66,7 +66,7 @@ namespace ScriptRunner.Helper
         }
 
         /// <summary>
-        /// Write an informational log entry.
+        /// Ajoute un log d'information
         /// </summary>
         public static void LogInfo(string message)
         {
@@ -76,7 +76,7 @@ namespace ScriptRunner.Helper
 
         #region warn
         /// <summary>
-        /// Write a warning log entry.
+        /// Ajoute un log de warning
         /// </summary>
         /// <param name="exp">The Exception </param>
         public static void LogWarn(this Exception exp)
@@ -85,7 +85,7 @@ namespace ScriptRunner.Helper
                 Logger.Warn(exp.GetLog());
         }
         /// <summary>
-        /// Write a warning log entry.
+        /// Ajoute un log de warning
         /// </summary>
         public static void LogWarn(string message)
         {
@@ -95,7 +95,7 @@ namespace ScriptRunner.Helper
 
         #region error & fatal
         /// <summary>
-        /// Write an error log entry.
+        /// Ajoute un log d'erreur
         /// </summary>
         /// <param name="exp">The Exception </param>
         public static void LogError(this Exception exp)
@@ -104,7 +104,7 @@ namespace ScriptRunner.Helper
                 Logger.Error(exp.GetLog());
         }
         /// <summary>
-        /// Write an error log entry.
+        /// Ajoute un log d'erreur
         /// </summary>
         public static void LogError(string message)
         {
@@ -112,7 +112,7 @@ namespace ScriptRunner.Helper
         }
 
         /// <summary>
-        /// Write a fatal error log entry.
+        /// Ajoute un log d'erreur fatale
         /// </summary>
         /// <param name="exp">The Exception </param>
         public static void LogFatal(this Exception exp)
@@ -121,7 +121,7 @@ namespace ScriptRunner.Helper
                 Logger.Fatal(exp.GetLog());
         }
         /// <summary>
-        /// Write a fatal error log entry.
+        /// Ajoute un log d'erreur fatale
         /// </summary>
         public static void LogFatal(string message)
         {

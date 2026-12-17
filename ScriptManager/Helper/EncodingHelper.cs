@@ -2,7 +2,7 @@
 using System.IO;
 using System.Text;
 
-namespace ScriptRunner.Helper
+namespace ScriptManager.Helper
 {
     public class EncodingHelper
     {

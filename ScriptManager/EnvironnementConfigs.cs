@@ -10,7 +10,7 @@ namespace ScriptManager
         {
             get
             {
-                // Read the current environment name.
+                // récupération nom environnement en cours
                 if (envName == null)
                 {
                     envName = ConfigurationManager.AppSettings["EnvironmentName"];
@@ -42,7 +42,7 @@ namespace ScriptManager
         public const string EnvDelimiterInFile = "=";
 
         /// <summary>
-        /// Separator used between environment-name segments.
+        /// Séparateur dans 
         /// </summary>
         public const string EnvSubNameSeparator = "-";
     }

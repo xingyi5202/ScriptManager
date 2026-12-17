@@ -1,23 +1,34 @@
 ﻿using System;
+using System.Xml.Linq;
+using System.Collections.Generic;
 using System.Configuration;
-using ScriptRunner.Helper;
+using System.Data.SqlClient;
+using System.Linq;
+using log4net;
+using Microsoft.SqlServer.Management.Common;
+using Microsoft.SqlServer.Management.Smo;
+using ScriptManager.Helper;
+using ScriptManager.Model;
 
-namespace ScriptRunner
+namespace ScriptManager
 {
     class Program
     {
+
+        public const string DefaultSqlPath = @"SQL/";
+
         static void Main(string[] args)
         {
             try
             {
-                #region configuration initialization and parameter validation
+                #region initialisation cong & verif parametres
 
                 // Initialize log4net.
                 log4net.Config.XmlConfigurator.Configure();
 
                 LogHelper.LogInfo("");
                 LogHelper.LogInfo("---------------------------------------------------");
-                LogHelper.LogInfo("Script runner Start");
+                LogHelper.LogInfo("Script manager Start");
 
                 if (args == null)
                 {
@@ -26,9 +37,10 @@ namespace ScriptRunner
                 }
 
                 string connectionStringCode = string.Empty;
-                string sqlPath = null;
-                string sqlFile = null;
+                string sqlPath = DefaultSqlPath;
                 string csFile = null;
+                bool disableScriptDiff = false;
+                string version = null;
 
                 // read parameters
                 for (int i = 0; i < args.Length; i += 2)
@@ -40,15 +52,19 @@ namespace ScriptRunner
                         connectionStringCode = value;
                     if (command == "/sqlPath")
                         sqlPath = value;
-                    if (command == "/sql")
-                        sqlFile = value;
+                    if (command == "/envCode")
+                        EnvironnementConfigs.EnvName = value;
                     if (command == "/csFile")
                         csFile = value;
+                    if (command == "/disableScriptDiff")
+                        disableScriptDiff = value == "1";
+                    if (command == "/version")
+                        version = value;
                 }
                 #endregion
 
                 // mandatory parameters check
-                if (string.IsNullOrEmpty(connectionStringCode) || (string.IsNullOrEmpty(sqlPath) && string.IsNullOrEmpty(sqlFile)))
+                if (string.IsNullOrEmpty(connectionStringCode) || string.IsNullOrEmpty(sqlPath))
                 {
                     PrintUsage();
                     return;
@@ -59,8 +75,10 @@ namespace ScriptRunner
                 {
                     ConnectionStringCode = connectionStringCode,
                     SqlPath = sqlPath,
-                    SqlFile = sqlFile, 
-                    CsFile = csFile
+                    DefaultSqlPath = DefaultSqlPath, 
+                    CsFile = csFile,
+                    DisableScriptDiff = disableScriptDiff, 
+                    Version = version
                 };
                 runner.RunScripts();
 
@@ -73,15 +91,16 @@ namespace ScriptRunner
 
         private static void PrintUsage()
         {
-            LogHelper.LogAndInfo("USAGE: ScriptRunner.exe /csName connectionStringName [/sqlPath pathToSqlDirectory] [/sql sqlFile] [/csFile pathToConfFile]");
-            LogHelper.LogAndInfo("ex: ScriptRunner.exe /csName NameOfCS /sqlPath \"../../../../SQL/\" /csFile \"../../AgendisConfig/VS/Database.Config\" ");
-            LogHelper.LogAndInfo("one of sqlPath or sql parameter is required");
+            LogHelper.LogAndInfo("USAGE: ScriptManager.exe /csName NomDeLaChaineDeConnection [/sqlPath pathToSqlDirectory] [/envCode forcedEnvCode] [/csFile pathToConfFile] [/disableScriptDiff 1] [/version versionString]");
+            LogHelper.LogAndInfo("ex: ScriptManager.exe /csName NameOfCS /sqlPath \"../../../../SQL/\" /envCode \"SDIS95\" /csFile \"../../AgendisConfig/VS/Database.Config\" /version \"3.1.0#85\"");
             LogHelper.LogAndInfo("PARAMETERS: ");
-            LogHelper.LogAndInfo(" - sqlPath: path of scripts folder to be run");
-            LogHelper.LogAndInfo(" - sql: path to slq file to run");
+            LogHelper.LogAndInfo(" - sqlPath: path of scripts folder (default is ./SQL)");
+            LogHelper.LogAndInfo(" - envCode: environment code: scripts whose file name contains =envCode= will be executed (default empty)");
             LogHelper.LogAndInfo(" - csFile: path to connection strings file (defaut ./Config/Database.config)");
+            LogHelper.LogAndInfo(" - disableScriptDiff: when set to 1, run all the scripts even those already passed previously (default 0)");
+            LogHelper.LogAndInfo(" - version: label of version, will update row in system table SYS.EXTENDED_PROPERTIES whose name is 'VERSION' (not updated if not provided)");
             LogHelper.LogAndInfo(" - csName: name of connection string to be used (mandatory)");
-            LogHelper.LogAndInfo("   --> Connection strings in default conf file are: ");
+            LogHelper.LogAndInfo("   --> Connection strings in default file are: ");
             for (int i = 0; i < ConfigurationManager.ConnectionStrings.Count; i++)
                 LogHelper.LogAndInfo("      - " + ConfigurationManager.ConnectionStrings[i].Name);
         }

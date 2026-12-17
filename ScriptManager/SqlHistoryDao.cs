@@ -28,7 +28,7 @@ namespace ScriptManager
             {
                 if (ex is SqlException)
                 {
-                    // Create the table when it does not exist.
+                    // on créé la table si elle n'existe pas
                     LogHelper.LogAndInfo("WARNING : table " + LogTableName + " does not exists and will be created");
                     try
                     {
@@ -82,7 +82,7 @@ namespace ScriptManager
 
         public static void InsertLog(string fichier, string messageErreur, string connectionString)
         {
-            // Insert the execution result into the script log table.
+            // insertion dans la table de logs de scripts 
             using (var conn = new SqlConnection(connectionString))
             {
                 conn.Open();

@@ -3,24 +3,25 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 
-namespace ScriptRunner
+namespace ScriptManager
 {
     public class ScriptDetector
     {
 
         /// <summary>
-        /// Load files in the following order:
-        /// 1) files directly inside /SQL;
-        /// 2) files inside subdirectories of /SQL.
+        /// chargement des fichiers dans l'ordre suivant
+        /// 1) dans /SQL
+        /// 2) dnas les sous répertoires de /SQL 
         /// </summary>
         public static List<string> FindFilesInDirectory(string directory)
         {
             List<string> res = new List<string>();
             string[] fichiers = Directory.GetFiles(directory);
             if (fichiers.Any())
-                // Add SQL files in path order. Numeric prefixes such as 002- can control the sequence.
-                // Files without a numeric prefix naturally sort according to their full path.
-                res.AddRange(OrdonneFichiersDossiers(fichiers.Where(x => x.ToLower().EndsWith(".sql"))));
+                // on ajoute les fichiers ordonnés par numéro de script
+                // dnas le cas ou les fichiers sont nommés de cette façon 002-CML-insertions varables pour paymen referentiels.configurations et referentiels.parametres
+                // si on n'arrive pas à parser le numero, on le met à la fin
+                res.AddRange(OrdonneFichiersDossiers(fichiers.Where(x => x.ToLower().EndsWith(".sql") && CheckEnvScriptExclusions(x)).ToArray()));
 
             string[] repertoires = Directory.GetDirectories(directory);
             foreach (var repertoire in OrdonneFichiersDossiers(repertoires))
@@ -33,5 +34,20 @@ namespace ScriptRunner
             return fichiers.Select(FileHelper.FormatFileString).OrderBy(x => x).ToList();
         }
 
+        /// <summary>
+        /// return true si le script doit etre passé, false si il concerne un autre environnement 
+        /// ex : fichier "script =SDIS62=.sql" pourra passer avec les conf SDIS62-PRD, SDIS62-PRD mais pas RCT
+        /// </summary>
+        private static bool CheckEnvScriptExclusions(string fileName)
+        {
+            if (fileName.IndexOf(EnvironnementConfigs.EnvDelimiterInFile) < 0)
+                return true;
+
+            Regex regex = new Regex(EnvironnementConfigs.EnvDelimiterInFile + "(.*)" + EnvironnementConfigs.EnvDelimiterInFile);
+            var v = regex.Match(fileName);
+            string fileEnv = v.Groups[1].ToString();
+            bool scriptIsAllowed = fileEnv == EnvironnementConfigs.EnvName || EnvironnementConfigs.EnvName.StartsWith(fileEnv + EnvironnementConfigs.EnvSubNameSeparator);
+            return scriptIsAllowed;
+        }
     }
 }
